@@ -1,26 +1,25 @@
 import { useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+
 import { signIn } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError('');
-    setSuccess('');
     setLoading(true);
 
     try {
       await signIn(email, password);
-      setSuccess('Login successful!');
     } catch (err) {
       setError(err.message || 'Unable to log in.');
     } finally {
@@ -28,26 +27,31 @@ export default function Login() {
     }
   };
 
-  if (user) {
+  // Redirect authenticated users to Dashboard
+  if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F3F2EC] flex items-center justify-center p-6">
-        <div className="bg-white rounded-2xl p-8 shadow-sm text-center">
-          <h2 className="text-2xl font-semibold text-[#173B46]">
-            You're logged in!
-          </h2>
-          <p className="mt-3 text-gray-600">{user.email}</p>
-        </div>
+      <div className="min-h-screen bg-[#F3F2EC] flex items-center justify-center">
+        <p className="text-[#173B46]">
+          Checking authentication...
+        </p>
       </div>
     );
   }
 
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
   return (
     <div className="min-h-screen bg-[#F3F2EC] flex items-center justify-center p-6">
+
       <div className="w-full max-w-md bg-white rounded-2xl shadow-sm p-8">
+
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-[#173B46]">
             CODELENS
           </h1>
+
           <p className="text-sm text-[#347C80] mt-2">
             See beyond the syntax.
           </p>
@@ -62,10 +66,12 @@ export default function Login() {
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Email address
             </label>
+
             <input
               type="email"
               value={email}
@@ -80,6 +86,7 @@ export default function Login() {
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Password
             </label>
+
             <input
               type="password"
               value={password}
@@ -91,11 +98,9 @@ export default function Login() {
           </div>
 
           {error && (
-            <p className="text-sm text-red-600">{error}</p>
-          )}
-
-          {success && (
-            <p className="text-sm text-green-700">{success}</p>
+            <p className="text-sm text-red-600">
+              {error}
+            </p>
           )}
 
           <button
@@ -105,14 +110,19 @@ export default function Login() {
           >
             {loading ? 'Logging in...' : 'Log in'}
           </button>
+
         </form>
 
         <p className="text-sm text-center text-gray-500 mt-6">
           Don't have an account?{' '}
-          <span className="text-[#347C80] font-medium">
+          <Link
+            to="/register"
+            className="text-[#347C80] font-medium hover:underline"
+          >
             Sign up
-          </span>
+          </Link>
         </p>
+
       </div>
     </div>
   );
